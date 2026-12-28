@@ -7,7 +7,7 @@
 %bcond_without check
 
 Name:           lmtt
-Version:        0.3.3
+Version:        0.3.4
 Release:        1%{?dist}
 Summary:        Fast async theme switching for Hyprland/Wayland desktops
 License:        MIT
@@ -101,6 +101,13 @@ install -Dpm644 lmtt-config-tui/assets/config-schema.json %{buildroot}%{_datadir
 %{_datadir}/applications/lmtt-config.desktop
 
 %changelog
+* Mon Dec 28 2026 Mason Rhodes <mrhodesdev@gmail.com> - 0.3.4-1
+- Security: update the D-Bus library (zbus), which closes a hole that could
+  make the check of the desktop portal fail during a theme switch. The JSON
+  library (serde_json) and the async runtime (tokio) get their fixes too.
+- Qt apps: disabled text is now dimmed, so disabled buttons and fields no
+  longer look enabled. It shows after the next theme switch.
+
 * Tue Oct 13 2026 Mason Rhodes <mrhodesdev@gmail.com> - 0.3.3-1
 - Ship the lmtt-config settings schema as /usr/share/lmtt/config-schema.json
   for other settings UIs (dials' Appearance page); the user copy still wins.
