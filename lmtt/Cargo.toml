@@ -34,3 +34,6 @@ toml = { workspace = true }
 appearance-profiles = { workspace = true }
 xdg-paths = { workspace = true }
 monitor-profiles = { workspace = true }
+
+[dev-dependencies]
+nix = { workspace = true, features = ["poll", "term"] }
