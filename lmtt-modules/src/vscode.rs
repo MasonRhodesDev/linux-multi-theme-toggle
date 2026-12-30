@@ -219,13 +219,10 @@ impl ThemeModule for VSCodeModule {
             &config.theme_profiles.dark
         };
 
-        let theme = profile.vscode_theme.as_deref().unwrap_or({
-            if is_light {
-                "Default Light+"
-            } else {
-                "Default Dark+"
-            }
-        });
+        let theme = profile
+            .vscode_theme
+            .as_deref()
+            .unwrap_or(lmtt_core::config::default_vscode_theme(scheme.mode));
 
         let mut updated_count = 0;
         let mut errors: Vec<String> = Vec::new();

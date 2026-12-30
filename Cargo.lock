@@ -723,7 +723,10 @@ dependencies = [
  "dirs",
  "lmtt-core",
  "schema-tui",
+ "serde_json",
  "tokio",
+ "toml 0.8.23",
+ "toml_edit",
 ]
 
 [[package]]

@@ -310,6 +310,20 @@ fn default_opacity() -> f32 {
     0.95
 }
 
+pub fn default_gtk_theme(mode: ThemeMode) -> &'static str {
+    match mode {
+        ThemeMode::Light => "Adwaita",
+        ThemeMode::Dark => "Adwaita-dark",
+    }
+}
+
+pub fn default_vscode_theme(mode: ThemeMode) -> &'static str {
+    match mode {
+        ThemeMode::Light => "Default Light+",
+        ThemeMode::Dark => "Default Dark+",
+    }
+}
+
 impl Config {
     /// Get description for a config field
     pub fn get_field_description(section: &str, field: &str) -> &'static str {

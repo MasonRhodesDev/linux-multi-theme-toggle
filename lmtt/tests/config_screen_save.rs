@@ -3,13 +3,16 @@ use nix::pty::{openpty, Winsize};
 use std::fs::{self, File, Permissions};
 use std::io::{Read, Write};
 use std::os::fd::AsFd;
-use std::os::unix::fs::PermissionsExt;
+use std::os::unix::fs::{symlink, PermissionsExt};
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::time::{Duration, Instant};
 
 const ENTER_ALTERNATE_SCREEN: &str = "\u{1b}[?1049h";
 const TOGGLE_SECOND_FIELD_AND_QUIT: &[u8] = b"j q";
-const SILENCE_LIMIT_MS: u16 = 20_000;
+const TOGGLE_FIRST_NOTIFICATION_FIELD_AND_QUIT: &[u8] = b"\t\t\t q";
+const SET_NOTIFICATION_TIMEOUT_TO_12347_AND_QUIT: &[u8] = b"\t\t\tj\r7\rq";
+const TOTAL_LIMIT: Duration = Duration::from_secs(20);
 
 const CONFIG: &str = r##"# my own notes at the top
 [general]
@@ -35,15 +38,31 @@ secondary = "#edb8cd"
 timeout = 1234
 "##;
 
-fn sandbox() -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("lmtt-config-screen-{}", std::process::id()));
+fn sandbox(name: &str) -> PathBuf {
+    let dir = std::env::temp_dir().join(format!("lmtt-config-{name}-{}", std::process::id()));
     fs::remove_dir_all(&dir).ok();
     fs::create_dir_all(dir.join("config/lmtt")).unwrap();
     fs::create_dir_all(dir.join("bin")).unwrap();
-    let theme_switch = dir.join("bin/lmtt");
-    fs::write(&theme_switch, "#!/bin/sh\nexit 0\n").unwrap();
-    fs::set_permissions(&theme_switch, Permissions::from_mode(0o755)).unwrap();
+    symlink(env!("CARGO_BIN_EXE_lmtt"), dir.join("bin/lmtt")).unwrap();
+    let notify = dir.join("bin/notify-send");
+    fs::write(
+        &notify,
+        "#!/bin/sh\necho \"$@\" >> \"$HOME/notifications\"\n",
+    )
+    .unwrap();
+    fs::set_permissions(&notify, Permissions::from_mode(0o755)).unwrap();
     dir
+}
+
+fn config_after_pressing(sandbox: &Path, config: &str, keys: &[u8]) -> String {
+    let path = sandbox.join("config/lmtt/config.toml");
+    fs::write(&path, config).unwrap();
+    press_in_config_screen(sandbox, keys);
+    fs::read_to_string(&path).unwrap()
+}
+
+fn notifications(sandbox: &Path) -> String {
+    fs::read_to_string(sandbox.join("notifications")).unwrap_or_default()
 }
 
 fn press_in_config_screen(sandbox: &Path, keys: &[u8]) {
@@ -74,12 +93,17 @@ fn press_in_config_screen(sandbox: &Path, keys: &[u8]) {
     let mut shown = String::new();
     let mut pressed = false;
     let mut chunk = [0; 4096];
+    let started = Instant::now();
     loop {
         let mut readable = [PollFd::new(terminal.as_fd(), PollFlags::POLLIN)];
-        if poll(&mut readable, PollTimeout::from(SILENCE_LIMIT_MS)).unwrap() == 0 {
+        let silent = poll(&mut readable, PollTimeout::from(1000u16)).unwrap() == 0;
+        if started.elapsed() > TOTAL_LIMIT {
             child.kill().unwrap();
             child.wait().unwrap();
-            panic!("the config screen stopped responding: {shown}");
+            panic!("the config screen did not close: {shown}");
+        }
+        if silent {
+            continue;
         }
         match terminal.read(&mut chunk) {
             Ok(0) | Err(_) => break,
@@ -96,13 +120,10 @@ fn press_in_config_screen(sandbox: &Path, keys: &[u8]) {
 
 #[test]
 fn changing_one_setting_keeps_the_rest_of_the_config() {
-    let sandbox = sandbox();
-    let config = sandbox.join("config/lmtt/config.toml");
-    fs::write(&config, CONFIG).unwrap();
+    let sandbox = sandbox("save");
 
-    press_in_config_screen(&sandbox, TOGGLE_SECOND_FIELD_AND_QUIT);
+    let saved = config_after_pressing(&sandbox, CONFIG, TOGGLE_SECOND_FIELD_AND_QUIT);
 
-    let saved = fs::read_to_string(&config).unwrap();
     assert!(
         saved.contains("use_matugen = false"),
         "the change was not saved:\n{saved}"
@@ -112,5 +133,50 @@ fn changing_one_setting_keeps_the_rest_of_the_config() {
         saved == expected,
         "the save changed more than the setting\n===== before =====\n{CONFIG}\n===== after =====\n{saved}"
     );
+    fs::remove_dir_all(&sandbox).ok();
+}
+
+#[test]
+fn a_changed_notification_timeout_is_used_by_the_next_switch() {
+    let sandbox = sandbox("timeout");
+
+    let saved = config_after_pressing(&sandbox, CONFIG, SET_NOTIFICATION_TIMEOUT_TO_12347_AND_QUIT);
+
+    assert_eq!(saved, CONFIG.replace("timeout = 1234", "timeout = 12347"));
+    let sent = notifications(&sandbox);
+    assert!(sent.contains("--expire-time=12347"), "{sent}");
+    fs::remove_dir_all(&sandbox).ok();
+}
+
+#[test]
+fn switched_off_notifications_stay_off() {
+    let sandbox = sandbox("off");
+
+    config_after_pressing(&sandbox, CONFIG, b"q");
+    let sent = notifications(&sandbox);
+    assert!(sent.contains("--expire-time=1234"), "{sent}");
+    fs::remove_file(sandbox.join("notifications")).unwrap();
+    config_after_pressing(&sandbox, CONFIG, TOGGLE_FIRST_NOTIFICATION_FIELD_AND_QUIT);
+
+    assert_eq!(notifications(&sandbox), "");
+    fs::remove_dir_all(&sandbox).ok();
+}
+
+#[test]
+fn a_setting_saved_under_a_wrong_name_takes_effect() {
+    let sandbox = sandbox("moved");
+
+    let saved = config_after_pressing(
+        &sandbox,
+        "[general]\nuse_matugen = false\nnotification_timeout = 5007\n",
+        b"q",
+    );
+
+    assert_eq!(
+        saved,
+        "[general]\nuse_matugen = false\n\n[notifications]\ntimeout = 5007\n"
+    );
+    let sent = notifications(&sandbox);
+    assert!(sent.contains("--expire-time=5007"), "{sent}");
     fs::remove_dir_all(&sandbox).ok();
 }
