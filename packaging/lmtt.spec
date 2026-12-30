@@ -46,9 +46,9 @@ Configuration lives in ~/.config/lmtt and is not part of this package.
 # never touches the network.
 cat >> .cargo/config.toml << 'EOF'
 
-[source."git+https://github.com/MasonRhodesDev/schema-tui.git?rev=90bf1526f31cf20852b9c02fb3d17c94746fc425"]
+[source."git+https://github.com/MasonRhodesDev/schema-tui.git?rev=24259905603ec2b9bfd85508bd31f2c24a2ea0bb"]
 git = "https://github.com/MasonRhodesDev/schema-tui.git"
-rev = "90bf1526f31cf20852b9c02fb3d17c94746fc425"
+rev = "24259905603ec2b9bfd85508bd31f2c24a2ea0bb"
 replace-with = "vendored-sources"
 
 [source."git+https://github.com/MasonRhodesDev/appearance-profiles.git?rev=bfd6f0d66dac7a31c4f2be042466f9222a3cb165#bfd6f0d66dac7a31c4f2be042466f9222a3cb165"]
