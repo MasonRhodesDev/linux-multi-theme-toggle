@@ -4,10 +4,13 @@
 [advisories]
 version = 2
 yanked = "deny"
+unsound = "all"
 # Add RUSTSEC IDs here (with a justifying comment) only if an advisory is
 # confirmed not to affect us and a fix isn't yet available.
 ignore = [
     { id = "RUSTSEC-2024-0436", reason = "paste is an unmaintained compile-time-only proc-macro; no runtime exposure" },
+    { id = "RUSTSEC-2026-0002", reason = "expires 2027-02-19: lru 0.12 IterMut; held by ratatui 0.28, which never calls iter_mut on its layout cache" },
+    { id = "RUSTSEC-2026-0253", reason = "expires 2027-02-19: lru use-after-free when dropping a key panics; held by ratatui 0.28, whose cache keys are plain data and cannot panic on drop" },
 ]
 
 [licenses]
