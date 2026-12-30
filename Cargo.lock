@@ -688,7 +688,7 @@ checksum = "32a66949e030da00e8c7d4434b251670a91556f4144941d37452769c25d58a53"
 
 [[package]]
 name = "lmtt"
-version = "0.3.5"
+version = "0.3.6"
 dependencies = [
  "anyhow",
  "appearance-profiles",
@@ -717,7 +717,7 @@ dependencies = [
 
 [[package]]
 name = "lmtt-config-tui"
-version = "0.3.5"
+version = "0.3.6"
 dependencies = [
  "anyhow",
  "dirs",
@@ -728,7 +728,7 @@ dependencies = [
 
 [[package]]
 name = "lmtt-core"
-version = "0.3.5"
+version = "0.3.6"
 dependencies = [
  "anyhow",
  "appearance-profiles",
@@ -746,7 +746,7 @@ dependencies = [
 
 [[package]]
 name = "lmtt-modules"
-version = "0.3.5"
+version = "0.3.6"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -767,7 +767,7 @@ dependencies = [
 
 [[package]]
 name = "lmtt-platforms"
-version = "0.3.5"
+version = "0.3.6"
 dependencies = [
  "anyhow",
  "async-trait",
