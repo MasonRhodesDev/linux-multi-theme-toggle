@@ -44,14 +44,14 @@ fn sandbox(name: &str) -> PathBuf {
     fs::create_dir_all(dir.join("config/lmtt")).unwrap();
     fs::create_dir_all(dir.join("bin")).unwrap();
     symlink(env!("CARGO_BIN_EXE_lmtt"), dir.join("bin/lmtt")).unwrap();
-    let notify = dir.join("bin/notify-send");
-    fs::write(
-        &notify,
-        "#!/bin/sh\necho \"$@\" >> \"$HOME/notifications\"\n",
-    )
-    .unwrap();
-    fs::set_permissions(&notify, Permissions::from_mode(0o755)).unwrap();
+    add_command(&dir, "notify-send", r#"echo "$@" >> "$HOME/notifications""#);
     dir
+}
+
+fn add_command(sandbox: &Path, name: &str, script: &str) {
+    let path = sandbox.join("bin").join(name);
+    fs::write(&path, format!("#!/bin/sh\n{script}\n")).unwrap();
+    fs::set_permissions(&path, Permissions::from_mode(0o755)).unwrap();
 }
 
 fn config_after_pressing(sandbox: &Path, config: &str, keys: &[u8]) -> String {
@@ -178,5 +178,43 @@ fn a_setting_saved_under_a_wrong_name_takes_effect() {
     );
     let sent = notifications(&sandbox);
     assert!(sent.contains("--expire-time=5007"), "{sent}");
+    fs::remove_dir_all(&sandbox).ok();
+}
+
+#[test]
+fn empty_theme_names_are_not_sent_to_the_desktop() {
+    let sandbox = sandbox("empty");
+    add_command(
+        &sandbox,
+        "gsettings",
+        r#"if [ "$1" = get ]; then echo "'Current'"; else echo "$3=<$4>" >> "$HOME/gsettings"; fi"#,
+    );
+
+    config_after_pressing(
+        &sandbox,
+        r#"[general]
+default_mode = "light"
+use_matugen = false
+
+[theme_profiles.light]
+gtk_theme = ""
+gtk_icon_theme = ""
+cursor_theme = ""
+"#,
+        b"q",
+    );
+
+    let sent = fs::read_to_string(sandbox.join("gsettings")).unwrap();
+    assert!(sent.contains("gtk-theme=<Adwaita>"), "{sent}");
+    assert!(!sent.contains("<>"), "{sent}");
+    for version in ["3.0", "4.0"] {
+        let path = sandbox.join(format!(".config/gtk-{version}/settings.ini"));
+        let settings = fs::read_to_string(path).unwrap();
+        assert!(
+            settings.contains("gtk-icon-theme-name = Current"),
+            "{settings}"
+        );
+        assert!(!settings.contains("gtk-cursor-theme-name"), "{settings}");
+    }
     fs::remove_dir_all(&sandbox).ok();
 }
