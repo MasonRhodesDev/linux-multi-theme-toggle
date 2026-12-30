@@ -7,7 +7,7 @@
 %bcond_without check
 
 Name:           lmtt
-Version:        0.3.4
+Version:        0.3.5
 Release:        1%{?dist}
 Summary:        Fast async theme switching for Hyprland/Wayland desktops
 License:        MIT
@@ -101,6 +101,10 @@ install -Dpm644 lmtt-config-tui/assets/config-schema.json %{buildroot}%{_datadir
 %{_datadir}/applications/lmtt-config.desktop
 
 %changelog
+* Tue Dec 29 2026 Mason Rhodes <mrhodesdev@gmail.com> - 0.3.5-1
+- Security: update the D-Bus library (zbus) to 6.10.0, which closes another
+  hole in it (RUSTSEC-2026-0740). Nothing else changes.
+
 * Mon Dec 28 2026 Mason Rhodes <mrhodesdev@gmail.com> - 0.3.4-1
 - Security: update the D-Bus library (zbus), which closes a hole that could
   make the check of the desktop portal fail during a theme switch. The JSON
