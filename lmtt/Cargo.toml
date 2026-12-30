@@ -15,7 +15,7 @@ lmtt-core = { path = "../lmtt-core" }
 lmtt-platforms = { path = "../lmtt-platforms" }
 lmtt-modules = { path = "../lmtt-modules" }
 lmtt-config-tui = { path = "../lmtt-config-tui" }
-schema-tui = { git = "https://github.com/MasonRhodesDev/schema-tui.git", rev = "90bf1526f31cf20852b9c02fb3d17c94746fc425" }
+schema-tui = { git = "https://github.com/MasonRhodesDev/schema-tui.git", rev = "24259905603ec2b9bfd85508bd31f2c24a2ea0bb" }
 tokio = { workspace = true }
 async-trait = { workspace = true }
 clap = { workspace = true }
@@ -34,3 +34,6 @@ toml = { workspace = true }
 appearance-profiles = { workspace = true }
 xdg-paths = { workspace = true }
 monitor-profiles = { workspace = true }
+
+[dev-dependencies]
+nix = { workspace = true, features = ["poll", "term"] }
