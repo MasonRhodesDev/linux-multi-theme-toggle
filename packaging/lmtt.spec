@@ -7,7 +7,7 @@
 %bcond_without check
 
 Name:           lmtt
-Version:        0.3.5
+Version:        0.3.6
 Release:        1%{?dist}
 Summary:        Fast async theme switching for Hyprland/Wayland desktops
 License:        MIT
@@ -101,6 +101,13 @@ install -Dpm644 lmtt-config-tui/assets/config-schema.json %{buildroot}%{_datadir
 %{_datadir}/applications/lmtt-config.desktop
 
 %changelog
+* Wed Dec 30 2026 Mason Rhodes <mrhodesdev@gmail.com> - 0.3.6-1
+- Settings screen: changing a setting no longer deletes the module settings,
+  color overrides, comments and other entries that the screen does not show
+  from config.toml. Only the changed setting is written.
+- Settings screen: the terminal works again after the screen ends through an
+  error or a signal, and a failed save is shown on the screen.
+
 * Tue Dec 29 2026 Mason Rhodes <mrhodesdev@gmail.com> - 0.3.5-1
 - Security: update the D-Bus library (zbus) to 6.10.0, which closes another
   hole in it (RUSTSEC-2026-0740). Nothing else changes.
