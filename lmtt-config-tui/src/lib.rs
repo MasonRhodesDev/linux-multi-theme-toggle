@@ -1,9 +1,12 @@
 pub mod detectors;
+mod misplaced;
 
 pub use detectors::*;
 
 use anyhow::Result;
 use schema_tui::SchemaTUIBuilder;
+
+const SCHEMA: &str = include_str!("../assets/config-schema.json");
 
 /// Run the LMTT configuration TUI
 pub fn run_config_tui() -> Result<()> {
@@ -20,12 +23,21 @@ pub fn run_config_tui() -> Result<()> {
     // schema (not user-edited — the user's values live in config.toml), so
     // copying only-if-absent left upgraded installs on a stale schema with
     // outdated defaults/labels. Overwriting each run keeps it current.
-    std::fs::write(&schema_path, include_str!("../assets/config-schema.json"))?;
+    std::fs::write(&schema_path, SCHEMA)?;
 
     // Create default config if it doesn't exist
     if !config_path.exists() {
         let default_config = lmtt_core::Config::default();
         default_config.save()?;
+    }
+
+    let moved = misplaced::move_settings_in(&config_path);
+    if !moved.is_empty() {
+        println!(
+            "Moved settings in {} to the names lmtt reads: {}",
+            config_path.display(),
+            moved.join(", ")
+        );
     }
 
     // Build TUI with LMTT-specific option providers

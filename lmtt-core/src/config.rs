@@ -144,13 +144,13 @@ pub struct ThemeProfile {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cursor_theme: Option<String>,
 
-    #[serde(default = "default_cursor_size")]
+    #[serde(default)]
     pub cursor_size: u32,
 
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub terminal_font: Option<String>,
 
-    #[serde(default = "default_font_size")]
+    #[serde(default)]
     pub terminal_font_size: u32,
 
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -162,7 +162,7 @@ pub struct ThemeProfile {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub neovim_colorscheme: Option<String>,
 
-    #[serde(default = "default_opacity")]
+    #[serde(default)]
     pub terminal_opacity: f32,
 
     #[serde(default)]
@@ -296,18 +296,6 @@ fn default_dark_colors() -> String {
     crate::paths::user_config_dir()
         .map(|p| p.join("colors-dark.json").to_string_lossy().into_owned())
         .unwrap_or_else(|_| "~/.config/lmtt/colors-dark.json".to_string())
-}
-
-fn default_cursor_size() -> u32 {
-    24
-}
-
-fn default_font_size() -> u32 {
-    11
-}
-
-fn default_opacity() -> f32 {
-    0.95
 }
 
 pub fn default_gtk_theme(mode: ThemeMode) -> &'static str {
