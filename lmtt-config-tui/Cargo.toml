@@ -18,4 +18,7 @@ lmtt-core = { path = "../lmtt-core" }
 
 anyhow = "1.0"
 dirs = "5.0"
+serde_json = { workspace = true }
+toml = { workspace = true }
+toml_edit = "0.22"
 tokio = { version = "1", features = ["full"] }

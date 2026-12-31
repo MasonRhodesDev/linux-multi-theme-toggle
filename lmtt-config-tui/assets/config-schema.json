@@ -36,10 +36,10 @@
         {
           "id": "wallpaper",
           "label": "Wallpaper Path",
-          "description": "Path to wallpaper image for theme color generation (supports ~ and $VAR)",
+          "description": "Image for theme colors when no wallpaper is set with lmtt wallpaper set (supports ~ and $VAR)",
           "type": "path",
           "file_type": "image",
-          "default": "",
+          "default": "~/Pictures/forrest.png",
           "env_expand": true,
           "ui_widget": "text_input",
           "subsection": "Matugen"
@@ -108,118 +108,6 @@
           "env_expand": true,
           "ui_widget": "text_input",
           "subsection": "Matugen"
-        },
-        {
-          "id": "notifications_enabled",
-          "label": "Notifications Enabled",
-          "description": "Show desktop notifications when theme changes",
-          "type": "boolean",
-          "default": true,
-          "ui_widget": "toggle",
-          "subsection": "Notifications"
-        },
-        {
-          "id": "notification_timeout",
-          "label": "Notification Timeout (ms)",
-          "description": "Notification display duration in milliseconds",
-          "type": "number",
-          "default": 5000,
-          "min": 0,
-          "max": 30000,
-          "ui_widget": "number_input",
-          "subsection": "Notifications"
-        },
-        {
-          "id": "show_module_progress",
-          "label": "Show Module Progress",
-          "description": "Show individual notification for each module being applied",
-          "type": "boolean",
-          "default": false,
-          "ui_widget": "toggle",
-          "subsection": "Notifications"
-        },
-        {
-          "id": "timeout",
-          "label": "Timeout (seconds)",
-          "description": "Maximum seconds to wait for each module to complete",
-          "type": "number",
-          "default": 10,
-          "min": 1,
-          "max": 60,
-          "ui_widget": "number_input",
-          "subsection": "Performance"
-        },
-        {
-          "id": "slow_module_threshold",
-          "label": "Slow Module Threshold (ms)",
-          "description": "Log warning if any module takes longer than this (milliseconds)",
-          "type": "number",
-          "default": 250,
-          "min": 0,
-          "max": 10000,
-          "ui_widget": "number_input",
-          "subsection": "Performance"
-        },
-        {
-          "id": "cache_enabled",
-          "label": "Cache Enabled",
-          "description": "Cache matugen color generation results to speed up repeated theme switches",
-          "type": "boolean",
-          "default": true,
-          "ui_widget": "toggle",
-          "subsection": "Cache"
-        },
-        {
-          "id": "cache_dir",
-          "label": "Cache Directory",
-          "description": "Directory to store cached color schemes (supports ~ and $VAR)",
-          "type": "path",
-          "file_type": "any",
-          "default": "~/.cache/lmtt",
-          "env_expand": true,
-          "ui_widget": "text_input",
-          "subsection": "Cache"
-        },
-        {
-          "id": "log_level",
-          "label": "Log Level",
-          "description": "Log verbosity level: trace, debug, info, warn, error",
-          "type": "enum",
-          "options_source": {
-            "type": "static",
-            "values": [
-              "trace",
-              "debug",
-              "info",
-              "warn",
-              "error"
-            ]
-          },
-          "default": "info",
-          "ui_widget": "dropdown",
-          "subsection": "Logging"
-        },
-        {
-          "id": "log_file",
-          "label": "Log File",
-          "description": "Path to log file for debugging (supports ~ and $VAR)",
-          "type": "path",
-          "file_type": "any",
-          "default": "~/.cache/lmtt/lmtt.log",
-          "env_expand": true,
-          "ui_widget": "text_input",
-          "subsection": "Logging"
-        },
-        {
-          "id": "max_log_size",
-          "label": "Max Log Size (MB)",
-          "description": "Maximum log file size in megabytes before rotation",
-          "type": "number",
-          "default": 10,
-          "min": 1,
-          "max": 1000,
-          "ui_widget": "number_input",
-          "subsection": "Logging"
         }
       ]
     },
@@ -244,36 +132,34 @@
         {
           "id": "gtk_icon_theme",
           "label": "Icon Theme",
-          "description": "Icon theme for light mode",
+          "description": "Icon theme for light mode. Empty: lmtt uses the light variant of the current icon theme",
           "type": "enum",
           "options_source": {
             "type": "provider",
             "provider": "lmtt_icon_themes"
           },
           "ui_widget": "dropdown_searchable",
-          "default": "breeze",
           "subsection": "GTK/GNOME"
         },
         {
           "id": "cursor_theme",
           "label": "Cursor Theme",
-          "description": "Cursor theme for light mode",
+          "description": "Cursor theme for light mode. Empty: lmtt leaves the cursor alone",
           "type": "enum",
           "options_source": {
             "type": "provider",
             "provider": "lmtt_cursor_themes"
           },
           "ui_widget": "dropdown_searchable",
-          "default": "Adwaita",
           "subsection": "Cursor"
         },
         {
           "id": "cursor_size",
           "label": "Cursor Size",
-          "description": "Cursor size in pixels",
+          "description": "Cursor size in pixels. Used only with a cursor theme. 0: lmtt leaves the size alone",
           "type": "number",
-          "default": 24,
-          "min": 8,
+          "default": 0,
+          "min": 0,
           "max": 64,
           "ui_widget": "number_input",
           "subsection": "Cursor"
@@ -293,10 +179,10 @@
         {
           "id": "terminal_font_size",
           "label": "Terminal Font Size",
-          "description": "Terminal font size in points",
+          "description": "Terminal font size in points. 0: the terminal keeps its own size",
           "type": "number",
-          "default": 11,
-          "min": 6,
+          "default": 0,
+          "min": 0,
           "max": 32,
           "ui_widget": "number_input",
           "subsection": "Terminal"
@@ -329,22 +215,21 @@
         {
           "id": "neovim_colorscheme",
           "label": "Neovim Colorscheme",
-          "description": "Neovim colorscheme for light mode",
+          "description": "Neovim colorscheme for light mode. Empty: your Neovim config chooses",
           "type": "enum",
           "options_source": {
             "type": "provider",
             "provider": "lmtt_neovim_colorschemes"
           },
           "ui_widget": "dropdown_searchable",
-          "default": "default",
           "subsection": "Editors"
         },
         {
           "id": "terminal_opacity",
           "label": "Terminal Opacity",
-          "description": "Terminal background opacity (0.0 = transparent, 1.0 = opaque)",
+          "description": "Terminal background opacity (1.0 = opaque). 0: the terminal keeps its own opacity",
           "type": "float",
-          "default": 0.95,
+          "default": 0.0,
           "min": 0.0,
           "max": 1.0,
           "step": 0.05,
@@ -383,36 +268,34 @@
         {
           "id": "gtk_icon_theme",
           "label": "Icon Theme",
-          "description": "Icon theme for dark mode",
+          "description": "Icon theme for dark mode. Empty: lmtt uses the dark variant of the current icon theme",
           "type": "enum",
           "options_source": {
             "type": "provider",
             "provider": "lmtt_icon_themes"
           },
           "ui_widget": "dropdown_searchable",
-          "default": "breeze-dark",
           "subsection": "GTK/GNOME"
         },
         {
           "id": "cursor_theme",
           "label": "Cursor Theme",
-          "description": "Cursor theme for dark mode",
+          "description": "Cursor theme for dark mode. Empty: lmtt leaves the cursor alone",
           "type": "enum",
           "options_source": {
             "type": "provider",
             "provider": "lmtt_cursor_themes"
           },
           "ui_widget": "dropdown_searchable",
-          "default": "Adwaita",
           "subsection": "Cursor"
         },
         {
           "id": "cursor_size",
           "label": "Cursor Size",
-          "description": "Cursor size in pixels",
+          "description": "Cursor size in pixels. Used only with a cursor theme. 0: lmtt leaves the size alone",
           "type": "number",
-          "default": 24,
-          "min": 8,
+          "default": 0,
+          "min": 0,
           "max": 64,
           "ui_widget": "number_input",
           "subsection": "Cursor"
@@ -432,10 +315,10 @@
         {
           "id": "terminal_font_size",
           "label": "Terminal Font Size",
-          "description": "Terminal font size in points",
+          "description": "Terminal font size in points. 0: the terminal keeps its own size",
           "type": "number",
-          "default": 11,
-          "min": 6,
+          "default": 0,
+          "min": 0,
           "max": 32,
           "ui_widget": "number_input",
           "subsection": "Terminal"
@@ -468,22 +351,21 @@
         {
           "id": "neovim_colorscheme",
           "label": "Neovim Colorscheme",
-          "description": "Neovim colorscheme for dark mode",
+          "description": "Neovim colorscheme for dark mode. Empty: your Neovim config chooses",
           "type": "enum",
           "options_source": {
             "type": "provider",
             "provider": "lmtt_neovim_colorschemes"
           },
           "ui_widget": "dropdown_searchable",
-          "default": "default",
           "subsection": "Editors"
         },
         {
           "id": "terminal_opacity",
           "label": "Terminal Opacity",
-          "description": "Terminal background opacity (0.0 = transparent, 1.0 = opaque)",
+          "description": "Terminal background opacity (1.0 = opaque). 0: the terminal keeps its own opacity",
           "type": "float",
-          "default": 0.95,
+          "default": 0.0,
           "min": 0.0,
           "max": 1.0,
           "step": 0.05,
@@ -498,6 +380,136 @@
           "default": false,
           "ui_widget": "toggle",
           "subsection": "Compositor"
+        }
+      ]
+    },
+    {
+      "id": "notifications",
+      "title": "Notifications",
+      "icon": "\ud83d\udd14",
+      "fields": [
+        {
+          "id": "enabled",
+          "label": "Notifications Enabled",
+          "description": "Show desktop notifications when theme changes",
+          "type": "boolean",
+          "default": true,
+          "ui_widget": "toggle"
+        },
+        {
+          "id": "timeout",
+          "label": "Notification Timeout (ms)",
+          "description": "Notification display duration in milliseconds",
+          "type": "number",
+          "default": 5000,
+          "min": 0,
+          "max": 30000,
+          "ui_widget": "number_input"
+        },
+        {
+          "id": "show_module_progress",
+          "label": "Show Module Progress",
+          "description": "Show individual notification for each module being applied",
+          "type": "boolean",
+          "default": false,
+          "ui_widget": "toggle"
+        }
+      ]
+    },
+    {
+      "id": "performance",
+      "title": "Performance",
+      "icon": "\u23f1\ufe0f",
+      "fields": [
+        {
+          "id": "timeout",
+          "label": "Timeout (seconds)",
+          "description": "Maximum seconds to wait for each module to complete",
+          "type": "number",
+          "default": 10,
+          "min": 1,
+          "max": 60,
+          "ui_widget": "number_input"
+        },
+        {
+          "id": "slow_module_threshold",
+          "label": "Slow Module Threshold (ms)",
+          "description": "Log warning if any module takes longer than this (milliseconds)",
+          "type": "number",
+          "default": 250,
+          "min": 0,
+          "max": 10000,
+          "ui_widget": "number_input"
+        }
+      ]
+    },
+    {
+      "id": "cache",
+      "title": "Cache",
+      "icon": "\ud83d\udcbe",
+      "fields": [
+        {
+          "id": "enabled",
+          "label": "Cache Enabled",
+          "description": "Cache matugen color generation results to speed up repeated theme switches",
+          "type": "boolean",
+          "default": true,
+          "ui_widget": "toggle"
+        },
+        {
+          "id": "dir",
+          "label": "Cache Directory",
+          "description": "Directory to store cached color schemes (supports ~ and $VAR)",
+          "type": "path",
+          "file_type": "any",
+          "default": "~/.cache/lmtt",
+          "env_expand": true,
+          "ui_widget": "text_input"
+        }
+      ]
+    },
+    {
+      "id": "logging",
+      "title": "Logging",
+      "icon": "\ud83d\udcdd",
+      "fields": [
+        {
+          "id": "level",
+          "label": "Log Level",
+          "description": "Log verbosity level: trace, debug, info, warn, error",
+          "type": "enum",
+          "options_source": {
+            "type": "static",
+            "values": [
+              "trace",
+              "debug",
+              "info",
+              "warn",
+              "error"
+            ]
+          },
+          "default": "info",
+          "ui_widget": "dropdown"
+        },
+        {
+          "id": "log_file",
+          "label": "Log File",
+          "description": "Path to log file for debugging (supports ~ and $VAR)",
+          "type": "path",
+          "file_type": "any",
+          "default": "~/.cache/lmtt/lmtt.log",
+          "env_expand": true,
+          "ui_widget": "text_input"
+        },
+        {
+          "id": "max_log_size",
+          "label": "Max Log Size (MB)",
+          "description": "Maximum log file size in megabytes before rotation",
+          "type": "number",
+          "default": 10,
+          "min": 1,
+          "max": 1000,
+          "ui_widget": "number_input"
         }
       ]
     }

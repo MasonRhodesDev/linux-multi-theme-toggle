@@ -155,10 +155,10 @@ impl ThemeModule for GtkModule {
         // races with the portal signal and reverts Electron apps to light mode.
         // By setting color-scheme last, it's the final signal apps see.
 
-        let theme = profile.gtk_theme.as_deref().unwrap_or(match mode {
-            ThemeMode::Light => "Adwaita",
-            ThemeMode::Dark => "Adwaita-dark",
-        });
+        let theme = profile
+            .gtk_theme
+            .as_deref()
+            .unwrap_or(lmtt_core::config::default_gtk_theme(mode));
 
         gsettings_set("gtk-theme", theme).await?;
 

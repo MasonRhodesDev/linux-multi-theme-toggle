@@ -135,34 +135,62 @@ pub struct ThemeProfiles {
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub struct ThemeProfile {
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "unset_when_empty",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub gtk_theme: Option<String>,
 
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "unset_when_empty",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub gtk_icon_theme: Option<String>,
 
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "unset_when_empty",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub cursor_theme: Option<String>,
 
-    #[serde(default = "default_cursor_size")]
+    #[serde(default)]
     pub cursor_size: u32,
 
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "unset_when_empty",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub terminal_font: Option<String>,
 
-    #[serde(default = "default_font_size")]
+    #[serde(default)]
     pub terminal_font_size: u32,
 
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "unset_when_empty",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub system_font: Option<String>,
 
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "unset_when_empty",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub vscode_theme: Option<String>,
 
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "unset_when_empty",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub neovim_colorscheme: Option<String>,
 
-    #[serde(default = "default_opacity")]
+    #[serde(default)]
     pub terminal_opacity: f32,
 
     #[serde(default)]
@@ -298,16 +326,26 @@ fn default_dark_colors() -> String {
         .unwrap_or_else(|_| "~/.config/lmtt/colors-dark.json".to_string())
 }
 
-fn default_cursor_size() -> u32 {
-    24
+fn unset_when_empty<'de, D>(deserializer: D) -> std::result::Result<Option<String>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    let value = Option::<String>::deserialize(deserializer)?;
+    Ok(value.filter(|name| !name.is_empty()))
 }
 
-fn default_font_size() -> u32 {
-    11
+pub fn default_gtk_theme(mode: ThemeMode) -> &'static str {
+    match mode {
+        ThemeMode::Light => "Adwaita",
+        ThemeMode::Dark => "Adwaita-dark",
+    }
 }
 
-fn default_opacity() -> f32 {
-    0.95
+pub fn default_vscode_theme(mode: ThemeMode) -> &'static str {
+    match mode {
+        ThemeMode::Light => "Default Light+",
+        ThemeMode::Dark => "Default Dark+",
+    }
 }
 
 impl Config {
@@ -783,6 +821,18 @@ impl Default for ModuleSetting {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn empty_names_in_a_profile_are_unset() {
+        let config: Config = toml::from_str(
+            "[theme_profiles.light]\ngtk_theme = \"\"\ngtk_icon_theme = \"\"\ncursor_theme = \"\"\nterminal_font = \"\"\nsystem_font = \"\"\nvscode_theme = \"\"\nneovim_colorscheme = \"\"\n",
+        )
+        .unwrap();
+        assert_eq!(
+            toml::to_string(&config.theme_profiles.light).unwrap(),
+            toml::to_string(&ThemeProfile::default()).unwrap()
+        );
+    }
 
     #[test]
     fn expand_env_vars_is_multibyte_safe() {

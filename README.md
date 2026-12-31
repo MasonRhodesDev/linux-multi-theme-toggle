@@ -96,10 +96,16 @@ Every setting is editable from one screen:
 
 ![lmtt config TUI with General Settings (wallpaper, mode, matugen and notifications settings), Light Theme Profile, and Dark Theme Profile sections](.github/screenshots/config-tui.png)
 
-The schema-driven TUI has three sections:
-- **General** - wallpaper, default_mode, scheme_type, use_matugen, default color files, with Notifications / Performance / Cache / Logging as subsections
+The schema-driven TUI has seven sections:
+- **General** - wallpaper, default_mode, scheme_type, use_matugen, default color files
 - **Light Profile** - GTK/icon/cursor themes, fonts, VSCode theme, opacity, blur for light mode
 - **Dark Profile** - the same settings for dark mode
+- **Notifications**, **Performance**, **Cache** and **Logging** - the config tables with the same names
+
+lmtt 0.3.6 and earlier saved the settings of the last four sections under names
+in `[general]` that lmtt does not read. The TUI moves such a value to the right
+table when it opens, unless that table already sets it or the value is the
+default.
 
 Modules are not toggled from the TUI — enable or disable one by editing
 `[modules.<name>]` `enabled = false` in `~/.config/lmtt/config.toml` (modules

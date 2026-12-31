@@ -36,11 +36,12 @@ sudo make install PREFIX=/usr
 ```bash
 lmtt config
 ```
-Opens an interactive TUI with three sections:
-- **General** — wallpaper path (supports env vars), default mode, scheme type,
-  matugen settings, plus Notifications / Performance / Cache / Logging
+Opens an interactive TUI with these sections:
+- **General** - wallpaper path (supports env vars), default mode, scheme type
+  and matugen settings
 - **Light Profile** and **Dark Profile** — per-mode GTK/icon/cursor themes,
   fonts, VSCode theme, opacity, blur
+- **Notifications**, **Performance**, **Cache** and **Logging**
 
 Modules aren't configured from the TUI — toggle one by editing
 `[modules.<name>] enabled = false` in the config. Changes are auto-saved to
