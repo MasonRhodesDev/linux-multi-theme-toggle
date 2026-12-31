@@ -83,6 +83,7 @@ fn press_in_config_screen(sandbox: &Path, keys: &[u8]) {
         .env("XDG_CONFIG_HOME", sandbox.join("config"))
         .env("XDG_CACHE_HOME", sandbox.join("cache"))
         .env("XDG_DATA_HOME", sandbox.join("data"))
+        .current_dir(sandbox)
         .stdin(pty.slave.try_clone().unwrap())
         .stdout(pty.slave.try_clone().unwrap())
         .stderr(pty.slave);
@@ -216,5 +217,19 @@ cursor_theme = ""
         );
         assert!(!settings.contains("gtk-cursor-theme-name"), "{settings}");
     }
+    fs::remove_dir_all(&sandbox).ok();
+}
+
+#[test]
+fn an_empty_cache_directory_means_the_default_one() {
+    let sandbox = sandbox("cache");
+
+    config_after_pressing(
+        &sandbox,
+        "[general]\nuse_matugen = false\n\n[cache]\ndir = \"\"\n",
+        b"q",
+    );
+
+    assert!(sandbox.join("cache/lmtt/lmtt.lock").is_file());
     fs::remove_dir_all(&sandbox).ok();
 }

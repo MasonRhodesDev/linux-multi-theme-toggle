@@ -121,6 +121,19 @@ mod tests {
     }
 
     #[test]
+    fn a_default_that_lmtt_wrote_gives_way_to_the_chosen_value() {
+        let default_dir = lmtt_core::config::expand_path("~/.cache/lmtt");
+        let (text, moved) = move_settings(&format!(
+            "[general]\nnotification_timeout = 5007\ncache_dir = \"/chosen\"\n\n[notifications]\n# how long\ntimeout = 5000\n\n[cache]\ndir = \"{default_dir}\"\n"
+        ));
+        assert_eq!(moved, ["notifications.timeout", "cache.dir"]);
+        assert_eq!(
+            text,
+            "[general]\n\n[notifications]\n# how long\ntimeout = 5007\n\n[cache]\ndir = \"/chosen\"\n"
+        );
+    }
+
+    #[test]
     fn values_that_cannot_move_stay_as_they_are() {
         for text in [
             "[general]\nnotification_timeout = 5007\n[notifications]\ntimeout = 1234\n",
