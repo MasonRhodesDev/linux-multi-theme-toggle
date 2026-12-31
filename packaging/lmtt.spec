@@ -7,7 +7,7 @@
 %bcond_without check
 
 Name:           lmtt
-Version:        0.3.6
+Version:        0.3.7
 Release:        1%{?dist}
 Summary:        Fast async theme switching for Hyprland/Wayland desktops
 License:        MIT
@@ -101,6 +101,18 @@ install -Dpm644 lmtt-config-tui/assets/config-schema.json %{buildroot}%{_datadir
 %{_datadir}/applications/lmtt-config.desktop
 
 %changelog
+* Wed Dec 30 2026 Mason Rhodes <mrhodesdev@gmail.com> - 0.3.7-1
+- Settings screen: every field now changes what lmtt uses, and shows the
+  default that lmtt uses. The System Font field is gone, because nothing
+  used it.
+- Settings screen: values that 0.3.6 and earlier saved under names lmtt does
+  not read are moved to the right place when the screen opens, or removed if
+  another value is in use there. The screen prints each one.
+- Settings screen: an edit is saved only on Enter, and Esc cancels it.
+- Theme profiles: an empty theme name counts as not set, and a profile
+  without a cursor size, terminal font size or opacity no longer forces one.
+- An empty cache directory means the default one.
+
 * Wed Dec 30 2026 Mason Rhodes <mrhodesdev@gmail.com> - 0.3.6-1
 - Settings screen: changing a setting no longer deletes the module settings,
   color overrides, comments and other entries that the screen does not show
