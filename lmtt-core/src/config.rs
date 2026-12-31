@@ -174,13 +174,6 @@ pub struct ThemeProfile {
         deserialize_with = "unset_when_empty",
         skip_serializing_if = "Option::is_none"
     )]
-    pub system_font: Option<String>,
-
-    #[serde(
-        default,
-        deserialize_with = "unset_when_empty",
-        skip_serializing_if = "Option::is_none"
-    )]
     pub vscode_theme: Option<String>,
 
     #[serde(
@@ -423,6 +416,9 @@ impl Config {
         }
         config.general.default_light_colors = expand_tilde(&config.general.default_light_colors);
         config.general.default_dark_colors = expand_tilde(&config.general.default_dark_colors);
+        if config.cache.dir.is_empty() {
+            config.cache.dir = default_cache_dir();
+        }
         config.cache.dir = expand_tilde(&config.cache.dir);
         config.logging.log_file = expand_tilde(&config.logging.log_file);
 
@@ -616,9 +612,6 @@ impl Config {
             "terminal_font_size = {}\n",
             self.theme_profiles.light.terminal_font_size
         ));
-        if let Some(sys_font) = &self.theme_profiles.light.system_font {
-            output.push_str(&format!("system_font = {}\n", Self::toml_quote(sys_font)));
-        }
         if let Some(vscode) = &self.theme_profiles.light.vscode_theme {
             output.push_str(&format!("vscode_theme = {}\n", Self::toml_quote(vscode)));
         }
@@ -659,9 +652,6 @@ impl Config {
             "terminal_font_size = {}\n",
             self.theme_profiles.dark.terminal_font_size
         ));
-        if let Some(sys_font) = &self.theme_profiles.dark.system_font {
-            output.push_str(&format!("system_font = {}\n", Self::toml_quote(sys_font)));
-        }
         if let Some(vscode) = &self.theme_profiles.dark.vscode_theme {
             output.push_str(&format!("vscode_theme = {}\n", Self::toml_quote(vscode)));
         }
@@ -825,7 +815,7 @@ mod tests {
     #[test]
     fn empty_names_in_a_profile_are_unset() {
         let config: Config = toml::from_str(
-            "[theme_profiles.light]\ngtk_theme = \"\"\ngtk_icon_theme = \"\"\ncursor_theme = \"\"\nterminal_font = \"\"\nsystem_font = \"\"\nvscode_theme = \"\"\nneovim_colorscheme = \"\"\n",
+            "[theme_profiles.light]\ngtk_theme = \"\"\ngtk_icon_theme = \"\"\ncursor_theme = \"\"\nterminal_font = \"\"\nvscode_theme = \"\"\nneovim_colorscheme = \"\"\n",
         )
         .unwrap();
         assert_eq!(

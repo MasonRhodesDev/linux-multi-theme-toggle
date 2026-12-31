@@ -13,7 +13,7 @@ name = "lmtt-config"
 path = "src/main.rs"
 
 [dependencies]
-schema-tui = { git = "https://github.com/MasonRhodesDev/schema-tui.git", rev = "24259905603ec2b9bfd85508bd31f2c24a2ea0bb" }
+schema-tui = { git = "https://github.com/MasonRhodesDev/schema-tui.git", rev = "eecf38a7a28ba65beadd778c5623519fde74a5c3" }
 lmtt-core = { path = "../lmtt-core" }
 
 anyhow = "1.0"

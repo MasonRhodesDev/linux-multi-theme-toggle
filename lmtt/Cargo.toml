@@ -15,7 +15,7 @@ lmtt-core = { path = "../lmtt-core" }
 lmtt-platforms = { path = "../lmtt-platforms" }
 lmtt-modules = { path = "../lmtt-modules" }
 lmtt-config-tui = { path = "../lmtt-config-tui" }
-schema-tui = { git = "https://github.com/MasonRhodesDev/schema-tui.git", rev = "24259905603ec2b9bfd85508bd31f2c24a2ea0bb" }
+schema-tui = { git = "https://github.com/MasonRhodesDev/schema-tui.git", rev = "eecf38a7a28ba65beadd778c5623519fde74a5c3" }
 tokio = { workspace = true }
 async-trait = { workspace = true }
 clap = { workspace = true }
