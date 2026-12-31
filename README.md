@@ -103,9 +103,11 @@ The schema-driven TUI has seven sections:
 - **Notifications**, **Performance**, **Cache** and **Logging** - the config tables with the same names
 
 lmtt 0.3.6 and earlier saved the settings of the last four sections under names
-in `[general]` that lmtt does not read. The TUI moves such a value to the right
-table when it opens, unless that table already sets something other than the
-default or the value is the default itself.
+in `[general]` that lmtt does not read. When the TUI opens, it moves such a
+value to the right table. If that table already sets something other than the
+default, that setting stays and the old one is removed from `[general]`. The TUI
+prints each value that it moved or removed. An old value that equals the default
+or that lmtt cannot use stays where it is and has no effect.
 
 Modules are not toggled from the TUI — enable or disable one by editing
 `[modules.<name>]` `enabled = false` in `~/.config/lmtt/config.toml` (modules

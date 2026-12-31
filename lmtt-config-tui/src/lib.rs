@@ -31,12 +31,12 @@ pub fn run_config_tui() -> Result<()> {
         default_config.save()?;
     }
 
-    let moved = misplaced::move_settings_in(&config_path);
-    if !moved.is_empty() {
+    let changes = misplaced::move_settings_in(&config_path);
+    if !changes.is_empty() {
         println!(
-            "Moved settings in {} to the names lmtt reads: {}",
+            "lmtt did not read these settings in {}:\n{}",
             config_path.display(),
-            moved.join(", ")
+            changes.join("\n")
         );
     }
 
