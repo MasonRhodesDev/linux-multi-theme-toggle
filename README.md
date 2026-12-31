@@ -104,8 +104,8 @@ The schema-driven TUI has seven sections:
 
 lmtt 0.3.6 and earlier saved the settings of the last four sections under names
 in `[general]` that lmtt does not read. The TUI moves such a value to the right
-table when it opens, unless that table already sets it or the value is the
-default.
+table when it opens, unless that table already sets something other than the
+default or the value is the default itself.
 
 Modules are not toggled from the TUI — enable or disable one by editing
 `[modules.<name>]` `enabled = false` in `~/.config/lmtt/config.toml` (modules

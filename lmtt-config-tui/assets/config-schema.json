@@ -188,18 +188,6 @@
           "subsection": "Terminal"
         },
         {
-          "id": "system_font",
-          "label": "System Font",
-          "description": "System UI font for light mode",
-          "type": "enum",
-          "options_source": {
-            "type": "provider",
-            "provider": "lmtt_fonts"
-          },
-          "ui_widget": "dropdown_searchable",
-          "subsection": "GTK/GNOME"
-        },
-        {
           "id": "vscode_theme",
           "label": "VSCode Theme",
           "description": "VSCode theme for light mode",
@@ -322,18 +310,6 @@
           "max": 32,
           "ui_widget": "number_input",
           "subsection": "Terminal"
-        },
-        {
-          "id": "system_font",
-          "label": "System Font",
-          "description": "System UI font for dark mode",
-          "type": "enum",
-          "options_source": {
-            "type": "provider",
-            "provider": "lmtt_fonts"
-          },
-          "ui_widget": "dropdown_searchable",
-          "subsection": "GTK/GNOME"
         },
         {
           "id": "vscode_theme",

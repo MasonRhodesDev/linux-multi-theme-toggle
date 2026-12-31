@@ -1,3 +1,4 @@
+use lmtt_core::config::expand_path;
 use std::path::Path;
 use toml_edit::{DocumentMut, Item, Key, Table};
 
@@ -59,8 +60,12 @@ fn with_setting_moved(text: &str, old: &str, section: &str, new: &str) -> Option
         .entry(section)
         .or_insert_with(|| Item::Table(Table::new()))
         .as_table_mut()?;
-    if target.contains_key(new) {
-        return None;
+    if let Some(current) = target.get_mut(new) {
+        if !is_shown_default(current, section, new) {
+            return None;
+        }
+        *current = value;
+        return Some(document.to_string());
     }
     let key = Key::new(new).with_leaf_decor(old_key.leaf_decor().clone());
     target.insert_formatted(&key, value);
@@ -87,7 +92,9 @@ fn is_shown_default(value: &Item, section: &str, field: &str) -> bool {
         || default
             .as_i64()
             .is_some_and(|d| value.as_integer() == Some(d))
-        || default.as_str().is_some_and(|d| value.as_str() == Some(d))
+        || default
+            .as_str()
+            .is_some_and(|d| value.as_str().map(expand_path) == Some(expand_path(d)))
 }
 
 #[cfg(test)]
