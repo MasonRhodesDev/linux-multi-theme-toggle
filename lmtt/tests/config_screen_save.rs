@@ -6,12 +6,16 @@ use std::os::fd::AsFd;
 use std::os::unix::fs::{symlink, PermissionsExt};
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::thread::sleep;
 use std::time::{Duration, Instant};
 
 const ENTER_ALTERNATE_SCREEN: &str = "\u{1b}[?1049h";
 const TOGGLE_SECOND_FIELD_AND_QUIT: &[u8] = b"j q";
 const TOGGLE_FIRST_NOTIFICATION_FIELD_AND_QUIT: &[u8] = b"\t\t\t q";
+const SHORTEN_CACHE_DIRECTORY_THEN_CANCEL_AND_QUIT: &[u8] = b"\t\t\t\t\tj\r\x7f\x7f\x1bq";
 const SET_NOTIFICATION_TIMEOUT_TO_12347_AND_QUIT: &[u8] = b"\t\t\tj\r7\rq";
+const ESC: u8 = 0x1b;
+const PAUSE_AFTER_ESC: Duration = Duration::from_millis(200);
 const TOTAL_LIMIT: Duration = Duration::from_secs(20);
 
 const CONFIG: &str = r##"# my own notes at the top
@@ -111,7 +115,10 @@ fn press_in_config_screen(sandbox: &Path, keys: &[u8]) {
             Ok(length) => shown.push_str(&String::from_utf8_lossy(&chunk[..length])),
         }
         if !pressed && shown.contains(ENTER_ALTERNATE_SCREEN) {
-            terminal.write_all(keys).unwrap();
+            for part in keys.split_inclusive(|key| *key == ESC) {
+                terminal.write_all(part).unwrap();
+                sleep(PAUSE_AFTER_ESC);
+            }
             pressed = true;
         }
     }
@@ -231,5 +238,20 @@ fn an_empty_cache_directory_means_the_default_one() {
     );
 
     assert!(sandbox.join("cache/lmtt/lmtt.lock").is_file());
+    fs::remove_dir_all(&sandbox).ok();
+}
+
+#[test]
+fn a_cancelled_edit_leaves_the_config_alone() {
+    let sandbox = sandbox("cancel");
+    let config = format!("{CONFIG}\n[cache]\ndir = \"~/cache\"\n");
+
+    let saved = config_after_pressing(
+        &sandbox,
+        &config,
+        SHORTEN_CACHE_DIRECTORY_THEN_CANCEL_AND_QUIT,
+    );
+
+    assert_eq!(saved, config);
     fs::remove_dir_all(&sandbox).ok();
 }
