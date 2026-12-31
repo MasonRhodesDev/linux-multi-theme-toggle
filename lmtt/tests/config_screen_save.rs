@@ -14,6 +14,7 @@ const TOGGLE_SECOND_FIELD_AND_QUIT: &[u8] = b"j q";
 const TOGGLE_FIRST_NOTIFICATION_FIELD_AND_QUIT: &[u8] = b"\t\t\t q";
 const SHORTEN_CACHE_DIRECTORY_THEN_CANCEL_AND_QUIT: &[u8] = b"\t\t\t\t\tj\r\x7f\x7f\x1bq";
 const SET_NOTIFICATION_TIMEOUT_TO_12347_AND_QUIT: &[u8] = b"\t\t\tj\r7\rq";
+const SET_NOTIFICATION_TIMEOUT_TO_5000_AND_QUIT: &[u8] = b"\t\t\tj\r\x7f\x7f\x7f\x7f5000\rq";
 const ESC: u8 = 0x1b;
 const PAUSE_AFTER_ESC: Duration = Duration::from_millis(200);
 const TOTAL_LIMIT: Duration = Duration::from_secs(20);
@@ -70,6 +71,11 @@ fn notifications(sandbox: &Path) -> String {
 }
 
 fn press_in_config_screen(sandbox: &Path, keys: &[u8]) {
+    let (succeeded, shown) = show_config_screen(sandbox, keys);
+    assert!(succeeded, "lmtt config failed: {shown}");
+}
+
+fn show_config_screen(sandbox: &Path, keys: &[u8]) -> (bool, String) {
     let size = Winsize {
         ws_row: 40,
         ws_col: 120,
@@ -122,8 +128,7 @@ fn press_in_config_screen(sandbox: &Path, keys: &[u8]) {
             pressed = true;
         }
     }
-    let status = child.wait().unwrap();
-    assert!(status.success(), "lmtt config ended with {status}: {shown}");
+    (child.wait().unwrap().success(), shown)
 }
 
 #[test]
@@ -186,6 +191,76 @@ fn a_setting_saved_under_a_wrong_name_takes_effect() {
     );
     let sent = notifications(&sandbox);
     assert!(sent.contains("--expire-time=5007"), "{sent}");
+    fs::remove_dir_all(&sandbox).ok();
+}
+
+#[test]
+fn a_default_chosen_on_the_screen_outlives_an_old_value() {
+    for unloadable_at_first in [false, true] {
+        let sandbox = sandbox("chosen-default");
+        let path = sandbox.join("config/lmtt/config.toml");
+        let broken = "\n[performance]\ntimeout = -1\n";
+        let mut config =
+            "[general]\nuse_matugen = false\nnotification_timeout = 5007\n\n[notifications]\ntimeout = 3000\n"
+                .to_string();
+        if unloadable_at_first {
+            config.push_str(broken);
+        }
+
+        fs::write(&path, config).unwrap();
+        let shown = show_config_screen(&sandbox, SET_NOTIFICATION_TIMEOUT_TO_5000_AND_QUIT).1;
+        let repaired = fs::read_to_string(&path).unwrap().replace(broken, "");
+        fs::write(&path, repaired).unwrap();
+        press_in_config_screen(&sandbox, b"q");
+
+        assert_eq!(
+            fs::read_to_string(&path).unwrap(),
+            "[general]\nuse_matugen = false\n\n[notifications]\ntimeout = 5000\n"
+        );
+        assert!(
+            shown.contains(
+                "Removed general.notification_timeout = 5007, because notifications.timeout = 3000 is in use"
+            ),
+            "{shown}"
+        );
+        let sent = notifications(&sandbox);
+        assert!(sent.contains("--expire-time=5000"), "{sent}");
+        assert!(!sent.contains("--expire-time=5007"), "{sent}");
+        fs::remove_dir_all(&sandbox).ok();
+    }
+}
+
+#[test]
+fn old_paths_replace_only_the_default_paths_in_effect() {
+    let sandbox = sandbox("paths");
+    let old = "[general]\nuse_matugen = false\ncache_dir = \"~/old\"\nlog_file = \"~/old.log\"\n";
+    let settled = |dir: &str, log_file: &str| {
+        format!(
+            "[general]\nuse_matugen = false\n\n[cache]\ndir = \"{dir}\"\n\n[logging]\nlog_file = \"{log_file}\"\n"
+        )
+    };
+    let beside = |dir: &str, log_file: &str| {
+        settled(dir, log_file).replace("[general]\nuse_matugen = false\n", old)
+    };
+    let in_effect = sandbox.join("cache/lmtt");
+    let in_effect = in_effect.to_str().unwrap();
+
+    assert_eq!(
+        config_after_pressing(
+            &sandbox,
+            &beside(in_effect, &format!("{in_effect}/lmtt.log")),
+            b"q"
+        ),
+        settled("~/old", "~/old.log")
+    );
+    assert_eq!(
+        config_after_pressing(
+            &sandbox,
+            &beside("~/.cache/lmtt", "~/.cache/lmtt/lmtt.log"),
+            b"q"
+        ),
+        settled("~/.cache/lmtt", "~/.cache/lmtt/lmtt.log")
+    );
     fs::remove_dir_all(&sandbox).ok();
 }
 
