@@ -37,6 +37,37 @@ sudo dnf copr enable solaris765/lmtt
 sudo dnf install lmtt
 ```
 
+### Nix
+
+The flake supports `x86_64-linux` and `aarch64-linux`. Build it, or install it into your profile:
+
+```bash
+nix build github:MasonRhodesDev/linux-multi-theme-toggle
+nix profile install github:MasonRhodesDev/linux-multi-theme-toggle
+```
+
+To use it from your own flake, add the input:
+
+```nix
+inputs.lmtt.url = "github:MasonRhodesDev/linux-multi-theme-toggle";
+```
+
+Then use `inputs.lmtt.packages.${system}.default`, or add `inputs.lmtt.overlays.default` to
+`nixpkgs.overlays` and use `pkgs.lmtt`.
+
+On NixOS, also add the package to `systemd.tmpfiles.packages`:
+
+```nix
+environment.systemPackages = [ pkgs.lmtt ];
+systemd.tmpfiles.packages = [ pkgs.lmtt ];
+```
+
+The second line creates `/var/lib/appearance-profiles`, where lmtt publishes the wallpapers that
+greeters and lock screens read. The rules are in `dist/tmpfiles.d/lmtt.conf`.
+
+In a checkout, `nix develop` opens a shell with the Rust toolchain, and `nix flake check` builds
+the package and runs the tests.
+
 ### Optional Runtime Dependencies
 
 - [matugen](https://github.com/InioX/matugen) - **Optional**, for wallpaper-based color generation
